@@ -3,8 +3,12 @@
 from functools import lru_cache
 from pathlib import Path
 
+from dotenv import load_dotenv
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# populate env variable directly so that langsmith variables can work
+load_dotenv()
 
 
 class Settings(BaseSettings):
@@ -39,6 +43,14 @@ class Settings(BaseSettings):
         description="Path to the SQLite database for checkpoints and user profiles",
     )
     log_level: str = Field(default="INFO", description="Logging verbosity")
+
+    langchain_tracing_v2: bool = Field(default=False, description="Enable LangSmith tracing")
+    langchain_endpoint: str = Field(
+        default="https://api.smith.langchain.com",
+        description="LangSmith endpoint",
+    )
+    langchain_api_key: str | None = Field(default=None, description="LangSmith API key")
+    langchain_project: str = Field(default="nebius-llm-course-assignment-03", description="LangSmith project name")
 
 
 @lru_cache(maxsize=1)

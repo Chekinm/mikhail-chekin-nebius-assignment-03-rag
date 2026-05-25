@@ -48,15 +48,12 @@ MODELS: list[str] = [
     # Routers candidates (small, fast)
     "Qwen/Qwen3-30B-A3B-Instruct-2507",
     "google/gemma-3-27b-it",
-
     # Agent baseline + tool-tuned
     "meta-llama/Llama-3.3-70B-Instruct",
     "NousResearch/Hermes-4-70B",
-
     # Mid-large MoE
     "openai/gpt-oss-120b-fast",
     "deepseek-ai/DeepSeek-V3.2-fast",
-
     # Frontier
     "moonshotai/Kimi-K2.6",
     "deepseek-ai/DeepSeek-V4-Pro",
@@ -137,6 +134,7 @@ DATASET_TOOLS = [
 # Test cases.
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class TestCase:
     """A single benchmark scenario."""
@@ -178,10 +176,7 @@ TEST_CASES: list[TestCase] = [
         messages=[
             {
                 "role": "user",
-                "content": (
-                    "How many rows are there in the REFUND category? "
-                    "Use the available tools."
-                ),
+                "content": ("How many rows are there in the REFUND category? Use the available tools."),
             }
         ],
         tools=DATASET_TOOLS,
@@ -193,10 +188,7 @@ TEST_CASES: list[TestCase] = [
         messages=[
             {
                 "role": "user",
-                "content": (
-                    "Show me 5 examples from the SHIPPING category. "
-                    "Use the available tools."
-                ),
+                "content": ("Show me 5 examples from the SHIPPING category. Use the available tools."),
             }
         ],
         tools=DATASET_TOOLS,
@@ -209,6 +201,7 @@ TEST_CASES: list[TestCase] = [
 # ---------------------------------------------------------------------------
 # Execution.
 # ---------------------------------------------------------------------------
+
 
 @dataclass
 class RunResult:
@@ -337,8 +330,7 @@ def check_tool_correctness(case: TestCase, result: RunResult) -> tuple[bool, str
         for k, v in case.expected_args_subset.items():
             if args.get(k) != v:
                 return False, (
-                    f"tool ok, but arg mismatch: expected {k}={v!r}, "
-                    f"got {k}={args.get(k)!r}, full args={args}"
+                    f"tool ok, but arg mismatch: expected {k}={v!r}, got {k}={args.get(k)!r}, full args={args}"
                 )
     return True, None
 
@@ -367,6 +359,7 @@ def benchmark(model: str, case: TestCase, runs: int) -> CaseSummary:
 # ---------------------------------------------------------------------------
 # Output to console.
 # ---------------------------------------------------------------------------
+
 
 def print_results(summaries: list[CaseSummary]) -> None:
     """Print summary table and per-case detail blocks."""
@@ -405,6 +398,7 @@ def print_results(summaries: list[CaseSummary]) -> None:
 # Persisting results to disk.
 # ---------------------------------------------------------------------------
 
+
 def save_results(summaries: list[CaseSummary], started_at: str) -> tuple[Path, Path]:
     """Write benchmark results as JSON (full detail) and CSV (summary)."""
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -440,27 +434,31 @@ def save_results(summaries: list[CaseSummary], started_at: str) -> tuple[Path, P
     # CSV: one row per (model, case) for quick eyeballing in a spreadsheet.
     with csv_path.open("w", encoding="utf-8", newline="") as f:
         writer = csv.writer(f)
-        writer.writerow([
-            "model",
-            "case",
-            "median_latency_s",
-            "median_tokens",
-            "tokens_per_sec",
-            "tool_correct",
-            "tool_total",
-            "error_count",
-        ])
+        writer.writerow(
+            [
+                "model",
+                "case",
+                "median_latency_s",
+                "median_tokens",
+                "tokens_per_sec",
+                "tool_correct",
+                "tool_total",
+                "error_count",
+            ]
+        )
         for s in summaries:
-            writer.writerow([
-                s.model,
-                s.case,
-                f"{s.median_latency:.3f}" if s.latencies else "",
-                s.median_tokens if s.completion_tokens else "",
-                f"{s.tokens_per_sec:.2f}" if s.latencies else "",
-                s.tool_correct_count,
-                s.tool_total_count,
-                len(s.errors),
-            ])
+            writer.writerow(
+                [
+                    s.model,
+                    s.case,
+                    f"{s.median_latency:.3f}" if s.latencies else "",
+                    s.median_tokens if s.completion_tokens else "",
+                    f"{s.tokens_per_sec:.2f}" if s.latencies else "",
+                    s.tool_correct_count,
+                    s.tool_total_count,
+                    len(s.errors),
+                ]
+            )
 
     return json_path, csv_path
 
@@ -469,13 +467,11 @@ def save_results(summaries: list[CaseSummary], started_at: str) -> tuple[Path, P
 # Main.
 # ---------------------------------------------------------------------------
 
+
 def main() -> None:
     """Run the full benchmark grid, print results, and save to disk."""
     started_at = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
-    console.print(
-        f"[bold]Benchmarking {len(MODELS)} models x "
-        f"{len(TEST_CASES)} cases x {RUNS_PER_TEST} runs[/bold]"
-    )
+    console.print(f"[bold]Benchmarking {len(MODELS)} models x {len(TEST_CASES)} cases x {RUNS_PER_TEST} runs[/bold]")
     summaries: list[CaseSummary] = []
     for model in MODELS:
         console.rule(f"[bold cyan]{model}")

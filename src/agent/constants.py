@@ -4,7 +4,7 @@ from pathlib import Path
 
 # --- Agent loop limits ---
 MAX_ITERATIONS: int = 12
-RECURSION_LIMIT: int = 25
+RECURSION_LIMIT: int = 40
 
 # --- Dataset source ---
 DATA_DIR: Path = Path("data")
