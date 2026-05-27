@@ -23,7 +23,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Protocol, runtime_checkable
 
-from src.agent.config import settings
+from src.common.config import settings
 
 logger = logging.getLogger(__name__)
 

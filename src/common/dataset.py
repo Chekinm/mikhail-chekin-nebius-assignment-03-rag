@@ -12,7 +12,7 @@ before comparison to match the dataset's own casing convention.
 import pandas as pd
 from huggingface_hub import hf_hub_download
 
-from src.agent.constants import (
+from src.common.constants import (
     BITEXT_HF_FILENAME,
     BITEXT_HF_REPO_ID,
     DATA_DIR,

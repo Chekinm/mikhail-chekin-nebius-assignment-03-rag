@@ -22,8 +22,6 @@ from langchain_core.messages import AIMessage, SystemMessage
 from langchain_core.messages.utils import count_tokens_approximately, trim_messages
 from langgraph.prebuilt import ToolNode
 
-from src.agent.constants import MAX_CONTEXT_TOKENS, MAX_ITERATIONS
-from src.agent.dataset import get_categories
 from src.agent.llm import get_agent_llm
 from src.agent.prompts import (
     AGENT_INSTRUCTION_PERSONAL,
@@ -36,6 +34,8 @@ from src.agent.prompts import (
 )
 from src.agent.state import AgentState
 from src.agent.tools import ALL_TOOLS
+from src.common.constants import MAX_CONTEXT_TOKENS, MAX_ITERATIONS
+from src.common.dataset import get_categories
 
 logger = logging.getLogger(__name__)
 

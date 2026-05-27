@@ -16,7 +16,7 @@ Scope:
 
 from fastmcp import FastMCP
 
-from src.agent.dataset import filter_df, get_categories, get_intents, load_dataset
+from src.common.dataset import filter_df, get_categories, get_intents, load_dataset
 
 # --- Validation helpers (same semantics as src.agent.tools) ---
 

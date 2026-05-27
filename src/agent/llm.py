@@ -19,7 +19,7 @@ from functools import cache
 
 from langchain_openai import ChatOpenAI
 
-from src.agent.config import settings
+from src.common.config import settings
 
 # Default token limits per role. Exposed as module constants so they can
 # be referenced (and overridden) from tests or experiments.

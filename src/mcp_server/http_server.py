@@ -8,7 +8,7 @@ Use this transport for web-based MCP clients or for manual testing
 with HTTP tools.
 """
 
-from src.agent.config import settings
+from src.common.config import settings
 from src.mcp_server.server import build_mcp
 
 if __name__ == "__main__":

@@ -24,14 +24,14 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.tools import tool
 from pydantic import BaseModel, Field
 
-from src.agent.dataset import (
+from src.agent.llm import get_agent_llm
+from src.agent.prompts import SUMMARIZER_SYSTEM, SUMMARIZER_USER_TEMPLATE
+from src.common.dataset import (
     filter_df,
     get_categories,
     get_intents,
     load_dataset,
 )
-from src.agent.llm import get_agent_llm
-from src.agent.prompts import SUMMARIZER_SYSTEM, SUMMARIZER_USER_TEMPLATE
 
 # Maximum number of rows fed to the LLM summarizer. Larger subsets are
 # randomly sampled down to this size to keep cost and context bounded.

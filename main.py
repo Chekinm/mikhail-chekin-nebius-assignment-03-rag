@@ -31,8 +31,8 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.text import Text
 
-from src.agent.config import settings
-from src.agent.constants import RECURSION_LIMIT
+from src.common.config import settings
+from src.common.constants import RECURSION_LIMIT
 from src.agent.graph import build_graph
 from src.agent.persistence import get_profile_store
 from src.agent.state import make_initial_state

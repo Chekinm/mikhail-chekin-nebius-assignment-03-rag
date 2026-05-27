@@ -5,8 +5,8 @@ Streamlit UI) must run before serving requests: validating configuration
 and loading the dataset into memory.
 """
 
-from src.agent.config import settings
-from src.agent.dataset import load_dataset
+from src.common.config import settings
+from src.common.dataset import load_dataset
 
 
 def startup() -> None:

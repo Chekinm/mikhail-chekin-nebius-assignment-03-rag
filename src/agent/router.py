@@ -17,10 +17,10 @@ from enum import StrEnum
 from langchain_core.messages import SystemMessage
 from pydantic import BaseModel, Field
 
-from src.agent.dataset import get_categories
 from src.agent.llm import get_router_llm
 from src.agent.prompts import ROUTER_SYSTEM_TEMPLATE
 from src.agent.state import AgentState, QueryType
+from src.common.dataset import get_categories
 
 logger = logging.getLogger(__name__)
 

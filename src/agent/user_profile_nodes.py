@@ -25,7 +25,6 @@ import logging
 
 from langchain_core.messages import HumanMessage, SystemMessage
 
-from src.agent.constants import MAX_ITERATIONS
 from src.agent.llm import get_agent_llm
 from src.agent.persistence import get_profile_store
 from src.agent.prompts import (
@@ -33,6 +32,7 @@ from src.agent.prompts import (
     PROFILE_EXTRACTION_USER_TEMPLATE,
 )
 from src.agent.state import AgentState
+from src.common.constants import MAX_ITERATIONS
 
 logger = logging.getLogger(__name__)
 
