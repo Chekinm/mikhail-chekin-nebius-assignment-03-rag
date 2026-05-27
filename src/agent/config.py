@@ -38,11 +38,23 @@ class Settings(BaseSettings):
         default="Qwen/Qwen3-30B-A3B-Instruct-2507",
         description="Model used by the main ReAct agent node",
     )
+
     sqlite_db_path: Path = Field(
-        default=Path("./agent_state.sqlite"),
+        default=Path("./state/agent_state.sqlite"),
         description="Path to the SQLite database for checkpoints and user profiles",
     )
+
     log_level: str = Field(default="INFO", description="Logging verbosity")
+
+    mcp_server_host: str = Field(
+        default="127.0.0.1",
+        description="MCP server bind address",
+        )
+
+    mcp_server_port: int = Field(
+        default=8765,
+        description="MCP server TCP port",
+    )
 
     langchain_tracing_v2: bool = Field(default=False, description="Enable LangSmith tracing")
     langchain_endpoint: str = Field(

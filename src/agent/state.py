@@ -3,7 +3,7 @@ from typing import Annotated, Literal, TypedDict
 from langchain_core.messages import BaseMessage, HumanMessage
 from langgraph.graph.message import add_messages
 
-QueryType = Literal["structured", "unstructured", "out_of_scope"]
+QueryType = Literal["structured", "unstructured", "out_of_scope", "personal"]
 
 
 class AgentState(TypedDict):
@@ -18,6 +18,11 @@ class AgentState(TypedDict):
 
 def make_initial_state(user_message: str, user_id: str) -> AgentState:
     """Build a fresh state dict for a new `app.invoke` call.
+
+    This is a pure function: it does no I/O and does not consult the
+    profile store or checkpointer. Profile loading is the job of
+    `load_profile_node`; checkpoint restoration is handled by LangGraph
+    itself when the configured thread already exists.
 
     Args:
         user_message: The user's latest input, wrapped as a HumanMessage.

@@ -20,6 +20,10 @@ top-level categories:
 Each category also has fine-grained intents (e.g. `get_refund`, `track_order`), \
 which the downstream agent can look up when needed.
 
+The agent also maintains a persistent profile of the user across sessions \
+(their name, topics they care about, preferences). Some questions may be \
+about the user themselves rather than about the dataset.
+
 Classify the user's question into exactly one of these labels:
 
 - structured: the question has a precise answer that can be obtained by \
@@ -27,7 +31,11 @@ counting rows, listing categories or intents, or fetching specific examples \
 from the dataset. Numbers, lists, exact lookups.
 - unstructured: the question needs synthesis or summarization across many \
 rows — e.g. trends, common themes, overall tone, "what kinds of...".
-- out_of_scope: the question is not about this customer-service dataset \
+- personal: the question is about the user themselves — what the agent \
+knows about them, their name, what they have asked before, their preferences. \
+Such questions should be answered from the stored user profile, not from \
+the dataset.
+- out_of_scope: the question is unrelated to either the dataset or the user \
 (general world knowledge, unrelated topics, chitchat).
 
 Examples:
@@ -36,6 +44,9 @@ Examples:
 - "Show me 5 examples of cancellation requests." -> structured
 - "What are common reasons customers ask for refunds?" -> unstructured
 - "Summarize the tone of agent replies in the DELIVERY category." -> unstructured
+- "What's my name?" -> personal
+- "What do you remember about me?" -> personal
+- "What have I asked you about before?" -> personal
 - "Who is the president of France?" -> out_of_scope
 - "Tell me a joke." -> out_of_scope
 
@@ -113,6 +124,17 @@ rows (themes, tone, common patterns).
 - Use `get_examples` or `search_by_keywords` to ground specific claims in real \
 rows from the dataset.
 - A good answer combines a brief summary with one or two illustrative examples."""
+
+
+AGENT_INSTRUCTION_PERSONAL = """Mode: PERSONAL.
+
+The user is asking about themselves — what you know about them, what they \
+have previously discussed, or their identity.
+
+- Answer using ONLY the user-profile section provided in this system prompt.
+- Do NOT call any tools. The dataset has no information about the user.
+- If the profile is empty or doesn't contain the requested information, say \
+so honestly — do not invent facts about the user."""
 
 
 AGENT_USER_PROFILE_TEMPLATE = """

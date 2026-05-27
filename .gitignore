@@ -43,3 +43,9 @@ Thumbs.db
 
 # Benchmark results
 experiments/results/
+
+# agent database 
+/state
+
+# langgraph 
+.langgraph_api

@@ -1,1 +1,0 @@
-"""Sanity tests for tools."""

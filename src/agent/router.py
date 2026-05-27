@@ -31,6 +31,7 @@ class _QueryTypeEnum(StrEnum):
     STRUCTURED = "structured"
     UNSTRUCTURED = "unstructured"
     OUT_OF_SCOPE = "out_of_scope"
+    PERSONAL = "personal"
 
 
 class _RouterDecision(BaseModel):

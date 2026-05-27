@@ -19,12 +19,14 @@ import logging
 from typing import Literal
 
 from langchain_core.messages import AIMessage, SystemMessage
+from langchain_core.messages.utils import count_tokens_approximately, trim_messages
 from langgraph.prebuilt import ToolNode
 
-from src.agent.constants import MAX_ITERATIONS
+from src.agent.constants import MAX_CONTEXT_TOKENS, MAX_ITERATIONS
 from src.agent.dataset import get_categories
 from src.agent.llm import get_agent_llm
 from src.agent.prompts import (
+    AGENT_INSTRUCTION_PERSONAL,
     AGENT_INSTRUCTION_STRUCTURED,
     AGENT_INSTRUCTION_UNSTRUCTURED,
     AGENT_SYSTEM_BASE,
@@ -50,10 +52,13 @@ def _build_system_prompt(query_type: str, user_profile: str) -> str:
 
     # Default to structured for any unexpected value; router should
     # have routed out_of_scope away before reaching agent_node.
-    mode_block = (
-        AGENT_INSTRUCTION_UNSTRUCTURED if query_type == "unstructured"
-        else AGENT_INSTRUCTION_STRUCTURED
-    )
+    match query_type:
+        case "unstructured":
+            mode_block = AGENT_INSTRUCTION_UNSTRUCTURED
+        case "personal":
+            mode_block = AGENT_INSTRUCTION_PERSONAL
+        case _:
+            mode_block = AGENT_INSTRUCTION_STRUCTURED
 
     parts = [base, mode_block]
     if user_profile.strip():
@@ -65,23 +70,47 @@ def agent_node(state: AgentState) -> dict:
     """ReAct decision step: call the LLM with tools bound, return its reply.
 
     Increments `iterations` before the LLM call so the counter reflects
-    "attempts made" even if the call itself raises.
+    "attempts made" even if the call itself raises. In `personal` mode,
+    tools are NOT bound — the answer must come from the profile alone.
+
+    Conversation history is trimmed to fit within MAX_CONTEXT_TOKENS
+    before being sent to the LLM. The original messages remain intact in
+    state and in the checkpointer; only the slice passed to the model
+    is shortened.
     """
     next_iteration = state["iterations"] + 1
+    query_type = state["query_type"]
 
     system_prompt = _build_system_prompt(
-        query_type=state["query_type"],
+        query_type=query_type,
         user_profile=state["user_profile"],
     )
 
-    llm = get_agent_llm().bind_tools(ALL_TOOLS)
-    messages = [SystemMessage(content=system_prompt), *state["messages"]]
+    # Personal questions are answered from the profile only; binding
+    # tools would tempt the LLM to search the dataset for facts about
+    # the user that don't exist there.
+    llm = get_agent_llm()
+    if query_type != "personal":
+        llm = llm.bind_tools(ALL_TOOLS)
+
+    trimmed_history = trim_messages(
+        state["messages"],
+        max_tokens=MAX_CONTEXT_TOKENS,
+        token_counter=count_tokens_approximately,
+        strategy="last",
+        start_on="human",
+        include_system=False,
+        allow_partial=False,
+    )
+    messages = [SystemMessage(content=system_prompt), *trimmed_history]
 
     response = llm.invoke(messages)
     logger.debug(
-        "agent_node iter=%d query_type=%s tool_calls=%s",
+        "agent_node iter=%d query_type=%s history_in=%d history_used=%d tool_calls=%s",
         next_iteration,
-        state["query_type"],
+        query_type,
+        len(state["messages"]),
+        len(trimmed_history),
         getattr(response, "tool_calls", None),
     )
     return {

@@ -110,3 +110,14 @@ def build_graph(checkpointer: BaseCheckpointSaver) -> CompiledStateGraph:
     graph.add_edge("update_profile", END)
 
     return graph.compile(checkpointer=checkpointer)
+
+
+# this function needed to run agent in lagnngraph studio. This is jsut a wrapper
+def make_studio_graph() -> CompiledStateGraph:
+    """Factory for LangGraph dev server / Studio.
+
+    The dev server provides its own checkpointer, so we pass a no-op
+    placeholder here — LangGraph will replace it at runtime.
+    """
+    from langgraph.checkpoint.memory import MemorySaver
+    return build_graph(checkpointer=MemorySaver())

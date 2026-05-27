@@ -22,12 +22,10 @@ Ctrl-C during a turn cancels that turn and returns to the prompt.
 Ctrl-D (EOF) exits cleanly.
 """
 
-import json
 import logging
-import sys
 
 import typer
-from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langgraph.checkpoint.sqlite import SqliteSaver
 from rich.console import Console
 from rich.panel import Panel
@@ -120,6 +118,7 @@ HELP_TEXT = """Available commands:
   :profile              Show the stored profile for the current user.
   :clear_profile        Erase the stored profile for the current user.
   :history              Print the message history of this session.
+  :clear_history        Erase the conversation history of the current session.
 
 Anything else is sent to the agent as a query."""
 
@@ -156,6 +155,16 @@ def _cmd_history(app, config: dict) -> None:
         console.print(f"[bold]{i:>2}. {kind}[/bold]: {content[:200]}")
 
 
+def _cmd_clear_history(app, config: dict) -> None:
+    """Delete all checkpoints for the current thread."""
+    thread_id = config["configurable"]["thread_id"]
+    try:
+        app.checkpointer.delete_thread(thread_id)
+        console.print(f"[yellow]Cleared history for session {thread_id!r}.[/yellow]")
+    except Exception as exc:
+        console.print(f"[red]! Failed to clear history: {exc}[/red]")
+
+
 def _handle_command(cmd: str, user_id: str, app, config: dict) -> bool:
     """Dispatch an in-session command. Returns True if `cmd` was a command."""
     match cmd.strip().lower():
@@ -172,6 +181,9 @@ def _handle_command(cmd: str, user_id: str, app, config: dict) -> bool:
             return True
         case ":history":
             _cmd_history(app, config)
+            return True
+        case ":clear_history":
+            _cmd_clear_history(app, config)
             return True
         case _:
             return False
