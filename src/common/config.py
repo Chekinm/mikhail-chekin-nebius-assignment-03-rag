@@ -40,7 +40,7 @@ class Settings(BaseSettings):
     )
 
     sqlite_db_path: Path = Field(
-        default=Path("./state/agent_state.sqlite"),
+        default=Path("./database/agent_state.sqlite"),
         description="Path to the SQLite database for checkpoints and user profiles",
     )
 

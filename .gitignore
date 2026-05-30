@@ -45,7 +45,7 @@ Thumbs.db
 experiments/results/
 
 # agent database 
-/state
+/database
 
 # langgraph 
 .langgraph_api

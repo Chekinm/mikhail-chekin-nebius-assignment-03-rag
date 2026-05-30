@@ -269,8 +269,9 @@ def main(
     if verbose >= 3:
         logging.basicConfig(level=logging.DEBUG, force=True)
 
-    db_path = str(settings.sqlite_db_path)
-    with SqliteSaver.from_conn_string(db_path) as checkpointer:
+    db_path = settings.sqlite_db_path
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    with SqliteSaver.from_conn_string(str(db_path)) as checkpointer:
         graph = build_graph(checkpointer=checkpointer)
         _repl(graph, user_id=user, session_id=session, verbose=verbose)
 

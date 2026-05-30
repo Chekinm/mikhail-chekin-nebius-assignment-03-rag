@@ -28,7 +28,7 @@ cp env.example .env
 
 The dataset is fetched from Hugging Face Hub on first run and cached
 under `data/`. The SQLite state file is created automatically under
-`state/`.
+`database/`.
 
 ### Environment variables
 
@@ -42,7 +42,7 @@ ROUTER_MODEL=Qwen/Qwen3-30B-A3B-Instruct-2507
 AGENT_MODEL=Qwen/Qwen3-30B-A3B-Instruct-2507
 
 # Persistence
-SQLITE_DB_PATH=./state/agent_state.sqlite
+SQLITE_DB_PATH=./database/agent_state.sqlite
 
 # Logging
 LOG_LEVEL=INFO
@@ -160,7 +160,7 @@ src/
         stdio_server.py  entry point — stdio transport
         http_server.py   entry point — SSE transport
 main.py                  CLI entry point (typer + rich)
-state/                   SQLite state (gitignored)
+database/                SQLite state (gitignored)
 experiments/             smoke-test results for model selection
 ```
 
